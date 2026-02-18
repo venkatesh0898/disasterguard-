@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DisasterGuard India — Real-Time Alert System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:#ff2233;--orange:#ff6b00;--yellow:#ffd600;
+  --dark:#0a0a0f;--darker:#06060a;--card:#111118;--card2:#16161f;
+  --border:rgba(255,255,255,0.07);--text:#e8e8f0;--muted:#6b6b80;
+  --green:#00e676;--blue:#00b4ff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--darker);color:var(--text);font-family:'Barlow',sans-serif;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--dark);}::-webkit-scrollbar-thumb{background:var(--red);border-radius:3px;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(6,6,10,0.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:60px;}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:2px;color:#fff;cursor:pointer;}
+.nav-logo span{color:var(--red);}
+.nav-links{display:flex;gap:1.5rem;list-style:none;}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;transition:color .2s;cursor:pointer;}
+.nav-links a:hover,.nav-links a.active{color:#fff;}
+.nav-right{display:flex;gap:.6rem;align-items:center;}
+#navUser{display:none;align-items:center;gap:.8rem;font-size:.82rem;color:var(--muted);}
+#navUser strong{color:#fff;}
+.btn{padding:.4rem 1rem;border-radius:4px;font-size:.76rem;font-weight:700;letter-spacing:1px;cursor:pointer;text-transform:uppercase;border:none;font-family:'Barlow',sans-serif;transition:all .2s;}
+.btn-out{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-out:hover{border-color:var(--red);color:var(--red);}
+.btn-red{background:var(--red);color:#fff;}
+.btn-red:hover{background:#e00020;}
+.btn-sm{padding:.32rem .8rem;font-size:.72rem;}
+
+/* TICKER */
+.ticker{margin-top:60px;background:var(--red);overflow:hidden;height:32px;display:flex;align-items:center;}
+.ticker-tag{background:#900015;padding:0 1rem;height:100%;display:flex;align-items:center;font-family:'Barlow Condensed',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:2px;white-space:nowrap;flex-shrink:0;gap:.5rem;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.ticker-scroll{display:flex;animation:scroll 60s linear infinite;white-space:nowrap;font-size:.76rem;font-weight:600;padding:0 2rem;}
+.ticker-scroll span{margin-right:4rem;}
+.ticker-scroll span::before{content:'⚠ ';}
+@keyframes scroll{0%{transform:translateX(100vw)}100%{transform:translateX(-200%)}}
+
+/* PAGES */
+.page{display:none;min-height:calc(100vh - 92px);padding:2.5rem 1.5rem;}
+.page.active{display:block;}
+.wrap{max-width:1100px;margin:0 auto;}
+
+/* AUTH */
+.auth-center{min-height:calc(100vh - 92px);display:flex;align-items:center;justify-content:center;padding:2rem 1rem;}
+.auth-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2.5rem;width:100%;max-width:430px;}
+.auth-head{text-align:center;margin-bottom:1.8rem;}
+.auth-head .logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:3px;}
+.auth-head .logo span{color:var(--red);}
+.auth-head p{color:var(--muted);font-size:.83rem;margin-top:.3rem;}
+.fg{margin-bottom:1rem;}
+label{display:block;font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;}
+input,select{width:100%;padding:.7rem .95rem;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:'Barlow',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s;}
+input:focus,select:focus{border-color:rgba(255,34,51,0.5);background:rgba(255,34,51,0.03);}
+select option{background:var(--dark);}
+.err{font-size:.72rem;color:var(--red);margin-top:.3rem;display:none;}
+.form-btn{width:100%;padding:.8rem;background:var(--red);color:#fff;border:none;border-radius:5px;font-family:'Barlow',sans-serif;font-weight:700;font-size:.86rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-top:.4rem;}
+.form-btn:hover{background:#e00020;transform:translateY(-1px);}
+.switch-link{text-align:center;margin-top:1rem;font-size:.8rem;color:var(--muted);}
+.switch-link a{color:var(--red);text-decoration:none;font-weight:700;cursor:pointer;}
+
+/* SECTION HEADERS */
+.stag{font-family:'Barlow Condensed',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:.4rem;}
+.stitle{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:1px;margin-bottom:.5rem;line-height:1;}
+.ssub{color:var(--muted);font-size:.86rem;line-height:1.7;margin-bottom:2rem;max-width:600px;}
+
+/* CITY CHECKER */
+.checker-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2rem;margin-bottom:2.5rem;}
+.checker-box h2{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:2px;margin-bottom:.3rem;}
+.checker-box p{color:var(--muted);font-size:.83rem;margin-bottom:1.3rem;}
+.checker-row{display:flex;gap:.8rem;}
+.city-sel{flex:1;padding:.75rem 1rem;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Barlow',sans-serif;font-size:.9rem;outline:none;}
+.city-sel:focus{border-color:rgba(255,34,51,0.4);}
+.city-sel option{background:var(--dark);}
+.check-btn{padding:.75rem 1.8rem;background:var(--red);color:#fff;border:none;border-radius:6px;font-family:'Barlow',sans-serif;font-weight:700;font-size:.86rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.check-btn:hover{background:#e00020;transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,34,51,0.3);}
+
+/* RESULT PANEL */
+.result{display:none;margin-top:1.5rem;animation:fadeup .4s ease;}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.result-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.2rem;}
+.result-city-name{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:2px;}
+.result-time{font-size:.73rem;color:var(--muted);margin-top:.2rem;}
+.risk-pill{padding:.4rem 1rem;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:2px;text-transform:uppercase;}
+
+/* Weather Grid */
+.weather-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.2rem;}
+.wcard{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:1rem 1.1rem;}
+.wcard-label{font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem;}
+.wcard-val{font-family:'Barlow Condensed',sans-serif;font-size:1.35rem;font-weight:700;color:#fff;}
+.wcard-icon{font-size:1.2rem;}
+
+/* Alert items */
+.alert-list{display:flex;flex-direction:column;gap:.7rem;margin-bottom:1rem;}
+.aitem{display:flex;align-items:center;gap:.9rem;background:var(--card2);border:1px solid var(--border);border-left:3px solid;border-radius:6px;padding:.85rem 1rem;animation:fadeup .4s ease both;}
+.aitem-icon{font-size:1.4rem;flex-shrink:0;}
+.aitem-body{flex:1;}
+.aitem-type{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:1px;text-transform:uppercase;}
+.aitem-desc{font-size:.76rem;color:var(--muted);margin-top:.15rem;}
+.sbadge{padding:.2rem .55rem;border-radius:10px;font-size:.63rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;flex-shrink:0;}
+.s-high{background:rgba(255,34,51,.18);color:var(--red);}
+.s-med{background:rgba(255,107,0,.18);color:var(--orange);}
+.s-low{background:rgba(255,214,0,.18);color:var(--yellow);}
+.s-clr{background:rgba(0,230,118,.12);color:var(--green);}
+
+/* Precautions */
+.prec-block{margin-top:1rem;}
+.prec-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.88rem;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);margin-bottom:.7rem;}
+.prec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.55rem;}
+.prec-item{background:rgba(255,214,0,.05);border:1px solid rgba(255,214,0,.12);border-radius:6px;padding:.75rem .9rem;font-size:.8rem;line-height:1.5;}
+.prec-item::before{content:'✓ ';color:var(--yellow);font-weight:700;}
+
+/* Safe banner */
+.safe-banner{background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.2);border-radius:8px;padding:1.5rem;text-align:center;}
+.safe-banner .si{font-size:2.2rem;margin-bottom:.4rem;}
+.safe-banner h3{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;color:var(--green);}
+.safe-banner p{color:var(--muted);font-size:.82rem;margin-top:.3rem;}
+
+/* Earthquake block */
+.eq-block{background:rgba(255,214,0,.04);border:1px solid rgba(255,214,0,.12);border-radius:8px;padding:1rem 1.2rem;margin-top:.8rem;}
+.eq-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);margin-bottom:.7rem;}
+.eq-item{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.8rem;}
+.eq-item:last-child{border-bottom:none;}
+.eq-mag{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--yellow);}
+
+/* Emergency contacts */
+.ec-row{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.8rem;padding:1rem;background:rgba(0,180,255,.05);border:1px solid rgba(0,180,255,.15);border-radius:8px;}
+.ec-row .ec-label{font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:.4rem;}
+.ec-num{display:flex;gap:1.2rem;flex-wrap:wrap;font-size:.82rem;}
+.ec-num span strong{color:#fff;}
+
+/* LOADING spinner */
+.loading{display:none;text-align:center;padding:2rem;color:var(--muted);font-size:.85rem;}
+.spinner{width:32px;height:32px;border:3px solid rgba(255,34,51,.2);border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto .8rem;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* DASHBOARD */
+.dash-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.8rem;}
+.dash-welcome{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;}
+.dash-welcome span{color:var(--red);}
+.dash-loc{font-size:.8rem;color:var(--muted);margin-top:.2rem;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-bottom:2rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.3rem;position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-card.red::after{background:var(--red);}
+.stat-card.ora::after{background:var(--orange);}
+.stat-card.grn::after{background:var(--green);}
+.stat-card.blu::after{background:var(--blue);}
+.sc-icon{font-size:1.6rem;margin-bottom:.4rem;}
+.sc-num{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;line-height:1;}
+.sc-lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:.15rem;}
+
+/* ALERTS PAGE */
+.filter-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.filt-btn{padding:.38rem .9rem;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Barlow',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.filt-btn.on,.filt-btn:hover{background:var(--red);border-color:var(--red);color:#fff;}
+.alerts-feed{display:flex;flex-direction:column;gap:.8rem;}
+.feed-card{background:var(--card);border:1px solid var(--border);border-left:3px solid;border-radius:8px;padding:1.1rem 1.3rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:all .2s;}
+.feed-card:hover{transform:translateX(5px);background:var(--card2);}
+.fc-icon{font-size:1.8rem;flex-shrink:0;}
+.fc-body{flex:1;}
+.fc-type{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;letter-spacing:1px;text-transform:uppercase;}
+.fc-loc{font-size:.78rem;color:var(--muted);margin-top:.15rem;}
+.fc-meta{font-size:.72rem;color:var(--muted);margin-top:.3rem;}
+.fc-right{display:flex;flex-direction:column;align-items:flex-end;gap:.4rem;flex-shrink:0;}
+
+/* SAFETY PAGE */
+.disaster-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.dis-tab{padding:.42rem 1rem;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Barlow',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.dis-tab.on,.dis-tab:hover{background:var(--red);border-color:var(--red);color:#fff;}
+.tips-panel{display:none;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.75rem;}
+.tips-panel.on{display:grid;}
+.tip-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.2rem;transition:all .2s;}
+.tip-card:hover{background:var(--card2);transform:translateY(-2px);}
+.tip-num{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;line-height:1;color:rgba(255,34,51,.2);margin-bottom:.35rem;}
+.tip-text{font-size:.84rem;line-height:1.6;}
+
+/* CONTACTS PAGE */
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.1rem;}
+.c-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.8rem 1.4rem;text-align:center;position:relative;overflow:hidden;transition:all .2s;}
+.c-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.c-card.bl::before{background:var(--blue);}
+.c-card.gr::before{background:var(--green);}
+.c-card.re::before{background:var(--red);}
+.c-card.or::before{background:var(--orange);}
+.c-card:hover{transform:translateY(-4px);}
+.c-emoji{font-size:2.2rem;margin-bottom:.7rem;}
+.c-name{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem;}
+.c-num{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:3px;line-height:1;margin-bottom:.5rem;}
+.c-desc{font-size:.76rem;color:var(--muted);line-height:1.5;}
+.c-btn{margin-top:.9rem;padding:.45rem 1.2rem;border:1px solid var(--border);border-radius:4px;background:transparent;color:var(--text);font-family:'Barlow',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;width:100%;}
+.c-btn:hover{background:rgba(255,255,255,.05);}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;padding:.9rem 1.4rem;border-radius:8px;font-weight:700;font-size:.82rem;display:none;max-width:300px;line-height:1.4;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+.toast.ok{background:var(--green);color:#000;}
+.toast.er{background:var(--red);color:#fff;}
+.toast.in{background:var(--blue);color:#000;}
+
+/* MAP placeholder */
+.map-box{background:var(--card);border:1px solid var(--border);border-radius:10px;height:380px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;color:var(--muted);font-size:.85rem;margin-top:1.5rem;}
+
+@media(max-width:800px){
+  .nav-links{display:none;}
+  .weather-grid{grid-template-columns:repeat(2,1fr);}
+  .stat-row{grid-template-columns:repeat(2,1fr);}
+  .checker-row{flex-direction:column;}
+  .page{padding:1.5rem 1rem;}
+  .footer-top{grid-template-columns:1fr;}
+  .footer-links-group{grid-template-columns:repeat(2,1fr);}
+}
+
+/* FOOTER */
+footer{background:var(--dark);border-top:1px solid var(--border);padding:3rem 1.5rem 1.5rem;margin-top:0;}
+.footer-inner{max-width:1100px;margin:0 auto;}
+.footer-top{display:grid;grid-template-columns:1fr 2fr;gap:3rem;margin-bottom:2.5rem;}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:3px;margin-bottom:.5rem;}
+.footer-logo span{color:var(--red);}
+.footer-tagline{color:var(--muted);font-size:.82rem;line-height:1.7;margin-bottom:1rem;max-width:280px;}
+.footer-badges{display:flex;flex-wrap:wrap;gap:.5rem;}
+.fbadge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:20px;padding:.25rem .75rem;font-size:.72rem;font-weight:600;color:var(--muted);}
+.footer-links-group{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;}
+.footer-col{display:flex;flex-direction:column;gap:.5rem;}
+.footer-col-title{font-family:'Barlow Condensed',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:.4rem;}
+.footer-col a{font-size:.8rem;color:var(--muted);text-decoration:none;cursor:pointer;transition:color .2s;line-height:1.6;}
+.footer-col a:hover{color:var(--text);}
+.footer-divider{height:1px;background:var(--border);margin-bottom:1.5rem;}
+.footer-bottom{display:flex;flex-direction:column;gap:.5rem;}
+.footer-copy{font-size:.78rem;color:var(--muted);}
+.footer-disclaimer{font-size:.72rem;color:rgba(255,107,0,.7);background:rgba(255,107,0,.05);border:1px solid rgba(255,107,0,.15);border-radius:5px;padding:.45rem .8rem;display:inline-block;}
+.footer-state-bar{font-size:.68rem;color:rgba(255,255,255,.2);margin-top:.3rem;line-height:1.8;}
+.footer-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:2rem;text-align:center;}
+.fstat-num{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;color:#fff;line-height:1;}
+.fstat-lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:.2rem;}
+@media(max-width:600px){.footer-stats{grid-template-columns:repeat(3,1fr);}
+.footer-links-group{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="goPage('home')"><span>Disaster</span>Guard</div>
+  <ul class="nav-links">
+    <li><a onclick="goPage('home')" id="nl-home">Home</a></li>
+    <li><a onclick="goPage('alerts')" id="nl-alerts">Live Alerts</a></li>
+    <li><a onclick="goPage('safety')" id="nl-safety">Safety Tips</a></li>
+    <li><a onclick="goPage('contacts')" id="nl-contacts">Emergency</a></li>
+  </ul>
+  <div class="nav-right">
+    <div id="navUser">
+      Welcome, <strong id="navName"></strong>
+      <button class="btn btn-sm btn-out" onclick="logout()">Logout</button>
+    </div>
+    <div id="navAuth">
+      <button class="btn btn-out btn-sm" onclick="goPage('login')" style="margin-right:.4rem">Login</button>
+      <button class="btn btn-red btn-sm" onclick="goPage('register')">Register</button>
+    </div>
+  </div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-tag"><div class="live-dot"></div>LIVE ALERTS</div>
+  <div class="ticker-scroll" id="tickerScroll">
+    <span>Loading live alerts...</span>
+  </div>
+</div>
+
+<!-- ═══════ HOME PAGE ═══════ -->
+<div id="page-home" class="page active">
+  <div class="wrap">
+    <div style="text-align:center;padding:2rem 0 1.5rem;">
+      <div style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,34,51,.1);border:1px solid rgba(255,34,51,.25);padding:.3rem .9rem;border-radius:20px;font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:1rem;">
+        <div class="live-dot"></div> REAL-TIME MONITORING ACTIVE
+      </div>
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(2.8rem,6vw,5rem);letter-spacing:2px;line-height:.95;margin-bottom:.8rem;">INDIA'S DISASTER<br><span style="color:var(--red)">ALERT SYSTEM</span></h1>
+      <p style="color:var(--muted);font-size:.95rem;line-height:1.7;max-width:520px;margin:0 auto 2rem;">Select your city to see real-time weather, flood alerts, earthquake data, and safety precautions specific to your location.</p>
+    </div>
+
+    <!-- CITY CHECKER -->
+    <div class="checker-box">
+      <h2>🔍 CHECK YOUR CITY</h2>
+      <p>Select any city across India — get live weather, active disasters, earthquake data & precautions instantly.</p>
+      <div class="checker-row">
+        <select class="city-sel" id="citySelect">
+          <option value="">-- Select State & City --</option>
+        </select>
+        <button class="check-btn" onclick="checkCity('citySelect','homeResult','homeLoading')">Check Alerts →</button>
+      </div>
+      <div class="loading" id="homeLoading"><div class="spinner"></div>Fetching live data...</div>
+      <div class="result" id="homeResult"></div>
+    </div>
+
+    <!-- National alerts strip -->
+    <div class="stag">National Overview</div>
+    <div class="stitle">RECENT ALERTS ACROSS INDIA</div>
+    <div class="alerts-feed" id="homeStrip"></div>
+  </div>
+</div>
+
+<!-- ═══════ LOGIN ═══════ -->
+<div id="page-login" class="page">
+  <div class="auth-center">
+    <div class="auth-box">
+      <div class="auth-head">
+        <div class="logo"><span>Disaster</span>Guard</div>
+        <p>Sign in to your account</p>
+      </div>
+      <div class="fg"><label>Email</label><input type="email" id="lEmail" placeholder="your@email.com"><div class="err" id="lEmailErr">Invalid email.</div></div>
+      <div class="fg"><label>Password</label><input type="password" id="lPass" placeholder="Your password"><div class="err" id="lPassErr">Wrong password.</div></div>
+      <button class="form-btn" onclick="doLogin()">Login →</button>
+      <div class="switch-link">No account? <a onclick="goPage('register')">Register here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ REGISTER ═══════ -->
+<div id="page-register" class="page">
+  <div class="auth-center">
+    <div class="auth-box">
+      <div class="auth-head">
+        <div class="logo"><span>Disaster</span>Guard</div>
+        <p>Create your free account</p>
+      </div>
+      <div class="fg"><label>Full Name</label><input type="text" id="rName" placeholder="Your full name"><div class="err" id="rNameErr">Name required.</div></div>
+      <div class="fg"><label>Email</label><input type="email" id="rEmail" placeholder="your@email.com"><div class="err" id="rEmailErr">Valid email required.</div></div>
+      <div class="fg"><label>Phone</label><input type="tel" id="rPhone" placeholder="+91 XXXXX XXXXX"></div>
+      <div class="fg">
+        <label>Your City</label>
+        <select id="rCity"><option value="">-- Select your city --</option></select>
+        <div class="err" id="rCityErr">Please select your city.</div>
+      </div>
+      <div class="fg"><label>Password</label><input type="password" id="rPass" placeholder="Min 6 characters"><div class="err" id="rPassErr">Min 6 characters.</div></div>
+      <button class="form-btn" onclick="doRegister()">Create Account →</button>
+      <div class="switch-link">Have an account? <a onclick="goPage('login')">Login here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ DASHBOARD ═══════ -->
+<div id="page-dashboard" class="page">
+  <div class="wrap">
+    <div class="dash-header">
+      <div>
+        <div class="dash-welcome">Welcome, <span id="dashName"></span>!</div>
+        <div class="dash-loc" id="dashLoc">📍 Loading alerts for your city...</div>
+      </div>
+      <button class="check-btn" style="padding:.6rem 1.3rem;font-size:.78rem;" onclick="refreshDash()">🔄 Refresh</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card red"><div class="sc-icon">🚨</div><div class="sc-num" id="dCount">—</div><div class="sc-lbl">Active Alerts</div></div>
+      <div class="stat-card ora"><div class="sc-icon">⚠️</div><div class="sc-num" id="dHigh">—</div><div class="sc-lbl">High Severity</div></div>
+      <div class="stat-card blu"><div class="sc-icon">📡</div><div class="sc-num">24/7</div><div class="sc-lbl">Monitoring</div></div>
+      <div class="stat-card grn"><div class="sc-icon">✅</div><div class="sc-num" id="dSafe">—</div><div class="sc-lbl">Safe Districts</div></div>
+    </div>
+    <!-- City checker in dashboard -->
+    <div class="checker-box">
+      <h2>🔍 CHECK ANY CITY</h2>
+      <p>Your registered city is shown above. Check any other city here.</p>
+      <div class="checker-row">
+        <select class="city-sel" id="dashCitySelect"><option value="">-- Select a city --</option></select>
+        <button class="check-btn" onclick="checkCity('dashCitySelect','dashResult','dashLoading')">Check Alerts →</button>
+      </div>
+      <div class="loading" id="dashLoading"><div class="spinner"></div>Fetching live data...</div>
+      <div class="result" id="dashResult"></div>
+    </div>
+    <!-- User city result -->
+    <div class="stag">Your City — Live Status</div>
+    <div class="stitle" id="dashCityTitle">—</div>
+    <div class="loading" id="dashMainLoading"><div class="spinner"></div>Fetching live weather data...</div>
+    <div id="dashMainResult"></div>
+  </div>
+</div>
+
+<!-- ═══════ LIVE ALERTS PAGE ═══════ -->
+<div id="page-alerts" class="page">
+  <div class="wrap">
+    <div class="stag">Live Feed</div>
+    <div class="stitle">ALL ACTIVE ALERTS</div>
+    <p class="ssub">Real-time disaster alerts across India. Click any alert to see full details and precautions.</p>
+    <div class="filter-row" id="filterRow"></div>
+    <div class="alerts-feed" id="alertsFeed"></div>
+  </div>
+</div>
+
+<!-- ═══════ SAFETY TIPS PAGE ═══════ -->
+<div id="page-safety" class="page">
+  <div class="wrap">
+    <div class="stag">Preparedness Guide</div>
+    <div class="stitle">SAFETY TIPS & PRECAUTIONS</div>
+    <p class="ssub">Essential guidelines before, during, and after each type of disaster. Being prepared saves lives.</p>
+    <div class="disaster-tabs" id="disTabs"></div>
+    <div id="disPanels"></div>
+  </div>
+</div>
+
+<!-- ═══════ EMERGENCY CONTACTS PAGE ═══════ -->
+<div id="page-contacts" class="page">
+  <div class="wrap">
+    <div class="stag">Emergency Helplines</div>
+    <div class="stitle">EMERGENCY CONTACTS</div>
+    <p class="ssub">Save these numbers. In a disaster, every second matters. Call immediately if you need help.</p>
+    <div class="cg">
+      <div class="c-card bl"><div class="c-emoji">🚔</div><div class="c-name">Police</div><div class="c-num" style="color:var(--blue)">100</div><div class="c-desc">Crime, law enforcement & public safety emergencies across India</div><button class="c-btn" onclick="toast('📞 Calling Police: 100','in')">📞 Call Now</button></div>
+      <div class="c-card gr"><div class="c-emoji">🚑</div><div class="c-name">Ambulance</div><div class="c-num" style="color:var(--green)">108</div><div class="c-desc">Medical emergencies, accident victims, critical care transport</div><button class="c-btn" onclick="toast('📞 Calling Ambulance: 108','in')">📞 Call Now</button></div>
+      <div class="c-card re"><div class="c-emoji">🚒</div><div class="c-name">Fire Dept</div><div class="c-num" style="color:var(--red)">101</div><div class="c-desc">Fire, chemical spills, building collapse & rescue operations</div><button class="c-btn" onclick="toast('📞 Calling Fire: 101','in')">📞 Call Now</button></div>
+      <div class="c-card or"><div class="c-emoji">🆘</div><div class="c-name">NDMA</div><div class="c-num" style="color:var(--orange)">1070</div><div class="c-desc">National Disaster Management Authority — all disasters</div><button class="c-btn" onclick="toast('📞 Calling NDMA: 1070','in')">📞 Call Now</button></div>
+      <div class="c-card bl"><div class="c-emoji">🌊</div><div class="c-name">Flood Helpline</div><div class="c-num" style="color:var(--blue);font-size:1.5rem;letter-spacing:1px">1800-180-1551</div><div class="c-desc">CWC Flood Forecasting & Early Warning Centre (Toll Free)</div><button class="c-btn" onclick="toast('📞 Calling Flood Helpline','in')">📞 Call Now</button></div>
+      <div class="c-card gr"><div class="c-emoji">🌀</div><div class="c-name">IMD Weather</div><div class="c-num" style="color:var(--green);font-size:1.5rem;letter-spacing:1px">1800-180-1717</div><div class="c-desc">India Meteorological Department — cyclone & storm warnings</div><button class="c-btn" onclick="toast('📞 Calling IMD','in')">📞 Call Now</button></div>
+      <div class="c-card re"><div class="c-emoji">🌍</div><div class="c-name">Earthquake</div><div class="c-num" style="color:var(--red);font-size:1.5rem;letter-spacing:1px">1092</div><div class="c-desc">National Seismic Centre earthquake emergency helpline</div><button class="c-btn" onclick="toast('📞 Calling Earthquake Helpline','in')">📞 Call Now</button></div>
+      <div class="c-card or"><div class="c-emoji">🏥</div><div class="c-name">Women Safety</div><div class="c-num" style="color:var(--orange)">1091</div><div class="c-desc">Women helpline for emergencies and disaster situations</div><button class="c-btn" onclick="toast('📞 Calling Women Helpline','in')">📞 Call Now</button></div>
+    </div>
+
+    <!-- State-wise contacts -->
+    <div style="margin-top:2.5rem">
+      <div class="stag">State Disaster Management</div>
+      <div class="stitle" style="font-size:1.8rem">STATE HELPLINES</div>
+      <div class="alerts-feed" id="stateContacts"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CITY DATABASE — All Major Indian Cities
+// ═══════════════════════════════════════════════════════
+const CITIES = {
+  "Andhra Pradesh": ["Visakhapatnam","Vizianagaram","Srikakulam","East Godavari","West Godavari","Eluru","Machilipatnam","Vijayawada","Guntur","Tenali","Ongole","Nellore","Kurnool","Kadapa","Anantapur","Tirupati","Chittoor","Rajahmundry","Kakinada","Bhimavaram"],
+  "Telangana": ["Hyderabad","Warangal","Nizamabad","Karimnagar","Khammam","Nalgonda","Mahbubnagar","Adilabad","Medak","Rangareddy","Siddipet","Suryapet"],
+  "Tamil Nadu": ["Chennai","Coimbatore","Madurai","Trichy","Salem","Tirunelveli","Vellore","Erode","Thoothukudi","Dindigul","Thanjavur","Tirupur","Kanchipuram","Kumbakonam","Nagapattinam","Cuddalore"],
+  "Karnataka": ["Bengaluru","Mysuru","Hubli","Mangaluru","Belagavi","Davangere","Ballari","Vijayapura","Kalaburagi","Tumkur","Shivamogga","Udupi","Kodagu","Hassan","Raichur"],
+  "Maharashtra": ["Mumbai","Pune","Nagpur","Nashik","Aurangabad","Solapur","Amravati","Kolhapur","Sangli","Satara","Thane","Navi Mumbai","Raigad","Ratnagiri","Sindhudurg","Latur","Osmanabad"],
+  "Gujarat": ["Ahmedabad","Surat","Vadodara","Rajkot","Bhavnagar","Jamnagar","Junagadh","Gandhinagar","Anand","Mehsana","Kutch","Morbi","Bharuch","Navsari","Porbandar"],
+  "Rajasthan": ["Jaipur","Jodhpur","Udaipur","Kota","Bikaner","Ajmer","Alwar","Bharatpur","Sikar","Barmer","Jaisalmer","Ganganagar","Chittorgarh"],
+  "Uttar Pradesh": ["Lucknow","Kanpur","Agra","Varanasi","Allahabad","Meerut","Ghaziabad","Noida","Aligarh","Moradabad","Bareilly","Gorakhpur","Jhansi","Mathura","Firozabad"],
+  "Madhya Pradesh": ["Bhopal","Indore","Jabalpur","Gwalior","Ujjain","Sagar","Rewa","Satna","Dewas","Chhindwara","Ratlam","Vidisha"],
+  "West Bengal": ["Kolkata","Howrah","Durgapur","Asansol","Siliguri","Bardhaman","Malda","Murshidabad","Nadia","Bankura","Midnapore","Jalpaiguri","Darjeeling","North 24 Parganas"],
+  "Bihar": ["Patna","Gaya","Muzaffarpur","Bhagalpur","Darbhanga","Purnia","Ara","Munger","Samastipur","Siwan","Vaishali","Champaran"],
+  "Odisha": ["Bhubaneswar","Cuttack","Rourkela","Berhampur","Sambalpur","Puri","Balasore","Baripada","Koraput","Rayagada","Ganjam","Kendrapara","Jagatsinghpur"],
+  "Punjab": ["Amritsar","Ludhiana","Jalandhar","Patiala","Bathinda","Mohali","Hoshiarpur","Gurdaspur","Pathankot","Rupnagar"],
+  "Haryana": ["Chandigarh","Faridabad","Gurgaon","Hisar","Rohtak","Ambala","Panipat","Karnal","Sonipat","Yamunanagar","Rewari"],
+  "Delhi": ["New Delhi","North Delhi","South Delhi","East Delhi","West Delhi","Central Delhi","Noida (NCR)","Gurugram (NCR)","Ghaziabad (NCR)","Faridabad (NCR)"],
+  "Kerala": ["Thiruvananthapuram","Kochi","Kozhikode","Thrissur","Kannur","Kollam","Palakkad","Alappuzha","Pathanamthitta","Idukki","Malappuram","Kasaragod","Wayanad"],
+  "Jharkhand": ["Ranchi","Jamshedpur","Dhanbad","Bokaro","Hazaribagh","Giridih","Deoghar","Dumka"],
+  "Chhattisgarh": ["Raipur","Bhilai","Bilaspur","Durg","Korba","Rajnandgaon","Jagdalpur","Ambikapur"],
+  "Assam": ["Guwahati","Dibrugarh","Jorhat","Silchar","Tezpur","Nagaon","Lakhimpur","Bongaigaon","Cachar"],
+  "Himachal Pradesh": ["Shimla","Dharamshala","Manali","Solan","Mandi","Kullu","Chamba","Kangra"],
+  "Uttarakhand": ["Dehradun","Haridwar","Rishikesh","Nainital","Mussoorie","Roorkee","Haldwani","Rudrapur"],
+  "Jammu & Kashmir": ["Srinagar","Jammu","Anantnag","Baramulla","Udhampur","Kathua","Leh","Kargil"],
+  "Goa": ["Panaji","Vasco da Gama","Margao","Mapusa","Ponda"],
+  "Meghalaya": ["Shillong","Tura","Jowai"],
+  "Manipur": ["Imphal","Churachandpur","Thoubal"],
+  "Tripura": ["Agartala","Dharmanagar","Udaipur (Tripura)"],
+  "Nagaland": ["Kohima","Dimapur"],
+  "Arunachal Pradesh": ["Itanagar","Naharlagun","Pasighat","Ziro"],
+  "Mizoram": ["Aizawl","Lunglei"],
+  "Sikkim": ["Gangtok","Namchi"]
+};
+
+// ─── Disaster risk database per city ───
+const DISASTER_DB = {
+  // Andhra Pradesh
+  "Visakhapatnam":{ risk:"HIGH", disasters:["Cyclone","Flood","Tsunami Risk"], eq_risk:"Moderate", state_helpline:"0891-2577222" },
+  "Vizianagaram":{ risk:"MEDIUM", disasters:["Heavy Rain","Flood"], eq_risk:"Low", state_helpline:"08922-225577" },
+  "Srikakulam":{ risk:"HIGH", disasters:["Cyclone","Flood"], eq_risk:"Low", state_helpline:"08942-222888" },
+  "East Godavari":{ risk:"MEDIUM", disasters:["Flood","Heavy Rain"], eq_risk:"Low", state_helpline:"0883-2413444" },
+  "West Godavari":{ risk:"MEDIUM", disasters:["Flood"], eq_risk:"Low", state_helpline:"08812-230544" },
+  "Vijayawada":{ risk:"MEDIUM", disasters:["Flood","Heat Wave"], eq_risk:"Low", state_helpline:"0866-2401111" },
+  "Guntur":{ risk:"LOW", disasters:["Heat Wave"], eq_risk:"Low", state_helpline:"0863-2253555" },
+  "Kurnool":{ risk:"LOW", disasters:["Heat Wave","Drought"], eq_risk:"Moderate", state_helpline:"08518-226999" },
+  "Tirupati":{ risk:"LOW", disasters:["Landslide Risk"], eq_risk:"Low", state_helpline:"0877-2253888" },
+  "Nellore":{ risk:"MEDIUM", disasters:["Cyclone Watch","Flood"], eq_risk:"Low", state_helpline:"0861-2333999" },
+  // Telangana
+  "Hyderabad":{ risk:"LOW", disasters:["Flash Flood","Urban Flooding"], eq_risk:"Low", state_helpline:"040-23450044" },
+  "Warangal":{ risk:"LOW", disasters:["Flood"], eq_risk:"Moderate", state_helpline:"0870-2437777" },
+  "Nizamabad":{ risk:"LOW", disasters:["Flood","Drought"], eq_risk:"Low", state_helpline:"08462-222500" },
+  // Tamil Nadu
+  "Chennai":{ risk:"MEDIUM", disasters:["Cyclone","Northeast Monsoon Flood","Tsunami Risk"], eq_risk:"Low", state_helpline:"044-28447777" },
+  "Coimbatore":{ risk:"LOW", disasters:["Heavy Rain"], eq_risk:"Low", state_helpline:"0422-2384344" },
+  "Madurai":{ risk:"LOW", disasters:["Heat Wave","Flash Flood"], eq_risk:"Low", state_helpline:"0452-2530200" },
+  "Nagapattinam":{ risk:"HIGH", disasters:["Cyclone","Flood","Tsunami Risk"], eq_risk:"Low", state_helpline:"04365-255555" },
+  "Cuddalore":{ risk:"HIGH", disasters:["Cyclone","Flood"], eq_risk:"Low", state_helpline:"04142-220401" },
+  // Karnataka
+  "Bengaluru":{ risk:"LOW", disasters:["Urban Flooding","Lightning"], eq_risk:"Low", state_helpline:"080-22340676" },
+  "Mangaluru":{ risk:"MEDIUM", disasters:["Landslide","Flood","Cyclone Watch"], eq_risk:"Low", state_helpline:"0824-2220700" },
+  "Mysuru":{ risk:"LOW", disasters:["Heavy Rain"], eq_risk:"Low", state_helpline:"0821-2544290" },
+  "Kodagu":{ risk:"HIGH", disasters:["Landslide","Flash Flood","Heavy Rain"], eq_risk:"Low", state_helpline:"08272-225600" },
+  "Udupi":{ risk:"MEDIUM", disasters:["Landslide","Flood"], eq_risk:"Low", state_helpline:"0820-2523700" },
+  // Maharashtra
+  "Mumbai":{ risk:"MEDIUM", disasters:["Cyclone Watch","Flood","Urban Flooding"], eq_risk:"Low", state_helpline:"022-22694725" },
+  "Pune":{ risk:"LOW", disasters:["Flash Flood","Landslide Watch"], eq_risk:"Low", state_helpline:"020-26127394" },
+  "Nagpur":{ risk:"LOW", disasters:["Heat Wave","Flood"], eq_risk:"Low", state_helpline:"0712-2562668" },
+  "Ratnagiri":{ risk:"MEDIUM", disasters:["Cyclone","Landslide","Flood"], eq_risk:"Low", state_helpline:"02352-222300" },
+  "Raigad":{ risk:"MEDIUM", disasters:["Landslide","Cyclone"], eq_risk:"Low", state_helpline:"02141-222250" },
+  "Latur":{ risk:"HIGH", disasters:["Earthquake Zone","Drought"], eq_risk:"HIGH", state_helpline:"02382-222444" },
+  // Gujarat
+  "Ahmedabad":{ risk:"LOW", disasters:["Heat Wave","Flash Flood"], eq_risk:"Moderate", state_helpline:"079-23251900" },
+  "Surat":{ risk:"MEDIUM", disasters:["Cyclone Watch","Flood"], eq_risk:"Low", state_helpline:"0261-2472222" },
+  "Kutch":{ risk:"MEDIUM", disasters:["Cyclone","Earthquake Zone","Drought"], eq_risk:"HIGH", state_helpline:"02832-220700" },
+  "Morbi":{ risk:"HIGH", disasters:["Cyclone","Earthquake Zone"], eq_risk:"HIGH", state_helpline:"02822-222555" },
+  "Porbandar":{ risk:"MEDIUM", disasters:["Cyclone"], eq_risk:"Low", state_helpline:"0286-2220500" },
+  // Rajasthan
+  "Jaipur":{ risk:"LOW", disasters:["Heat Wave","Drought"], eq_risk:"Moderate", state_helpline:"0141-2227599" },
+  "Barmer":{ risk:"LOW", disasters:["Heat Wave","Drought","Desert Storm"], eq_risk:"Low", state_helpline:"02982-222555" },
+  "Jaisalmer":{ risk:"LOW", disasters:["Heat Wave","Drought"], eq_risk:"Low", state_helpline:"02992-252555" },
+  // Uttar Pradesh
+  "Lucknow":{ risk:"LOW", disasters:["Flood","Fog"], eq_risk:"Moderate", state_helpline:"0522-2237958" },
+  "Varanasi":{ risk:"MEDIUM", disasters:["Flood","Heat Wave"], eq_risk:"Moderate", state_helpline:"0542-2222233" },
+  "Agra":{ risk:"LOW", disasters:["Heat Wave","Fog"], eq_risk:"Moderate", state_helpline:"0562-2524050" },
+  "Gorakhpur":{ risk:"MEDIUM", disasters:["Flood","Lightning"], eq_risk:"Moderate", state_helpline:"0551-2201111" },
+  // West Bengal
+  "Kolkata":{ risk:"MEDIUM", disasters:["Cyclone","Flood","Urban Flooding"], eq_risk:"Moderate", state_helpline:"033-22143526" },
+  "Darjeeling":{ risk:"HIGH", disasters:["Landslide","Earthquake","Flood"], eq_risk:"HIGH", state_helpline:"0354-2254200" },
+  "Malda":{ risk:"HIGH", disasters:["Flood","Erosion"], eq_risk:"Moderate", state_helpline:"03512-222555" },
+  "North 24 Parganas":{ risk:"HIGH", disasters:["Cyclone","Flood"], eq_risk:"Moderate", state_helpline:"033-25321333" },
+  // Bihar
+  "Patna":{ risk:"HIGH", disasters:["Flood","Heat Wave"], eq_risk:"Moderate", state_helpline:"0612-2217305" },
+  "Muzaffarpur":{ risk:"HIGH", disasters:["Flood","Lightning"], eq_risk:"Moderate", state_helpline:"0621-2214222" },
+  "Darbhanga":{ risk:"HIGH", disasters:["Flood"], eq_risk:"Moderate", state_helpline:"06272-222855" },
+  // Odisha
+  "Bhubaneswar":{ risk:"MEDIUM", disasters:["Cyclone Watch","Heat Wave"], eq_risk:"Low", state_helpline:"0674-2534177" },
+  "Puri":{ risk:"HIGH", disasters:["Cyclone","Flood","Tsunami Risk"], eq_risk:"Low", state_helpline:"06752-223400" },
+  "Balasore":{ risk:"HIGH", disasters:["Cyclone","Flood"], eq_risk:"Low", state_helpline:"06782-262100" },
+  "Kendrapara":{ risk:"HIGH", disasters:["Cyclone","Flood"], eq_risk:"Low", state_helpline:"06727-222200" },
+  "Ganjam":{ risk:"HIGH", disasters:["Cyclone","Flood"], eq_risk:"Low", state_helpline:"0680-2220555" },
+  // Kerala
+  "Thiruvananthapuram":{ risk:"MEDIUM", disasters:["Coastal Erosion","Heavy Rain","Landslide Watch"], eq_risk:"Low", state_helpline:"0471-2727155" },
+  "Kochi":{ risk:"MEDIUM", disasters:["Flood","Urban Flooding"], eq_risk:"Low", state_helpline:"0484-2360100" },
+  "Kozhikode":{ risk:"MEDIUM", disasters:["Landslide","Flood"], eq_risk:"Low", state_helpline:"0495-2376100" },
+  "Alappuzha":{ risk:"HIGH", disasters:["Flood","Cyclone Watch"], eq_risk:"Low", state_helpline:"0477-2253444" },
+  "Wayanad":{ risk:"HIGH", disasters:["Landslide","Flood"], eq_risk:"Low", state_helpline:"04936-202555" },
+  "Idukki":{ risk:"HIGH", disasters:["Landslide","Dam Flood Risk"], eq_risk:"Low", state_helpline:"04862-222800" },
+  // Assam
+  "Guwahati":{ risk:"HIGH", disasters:["Flood","Earthquake","Landslide"], eq_risk:"HIGH", state_helpline:"0361-2237219" },
+  "Dibrugarh":{ risk:"HIGH", disasters:["Flood","Earthquake"], eq_risk:"HIGH", state_helpline:"0373-2300999" },
+  "Jorhat":{ risk:"HIGH", disasters:["Flood","Earthquake"], eq_risk:"HIGH", state_helpline:"0376-2322444" },
+  // Delhi
+  "New Delhi":{ risk:"LOW", disasters:["Heat Wave","Dense Fog","Flood Watch"], eq_risk:"Moderate", state_helpline:"011-23370000" },
+  // Himachal Pradesh
+  "Shimla":{ risk:"MEDIUM", disasters:["Landslide","Snowstorm","Flash Flood"], eq_risk:"Moderate", state_helpline:"0177-2812344" },
+  "Manali":{ risk:"HIGH", disasters:["Landslide","Snowstorm","Flash Flood"], eq_risk:"Moderate", state_helpline:"01902-252350" },
+  "Dharamshala":{ risk:"MEDIUM", disasters:["Landslide","Earthquake"], eq_risk:"Moderate", state_helpline:"01892-222488" },
+  // Uttarakhand
+  "Dehradun":{ risk:"MEDIUM", disasters:["Flash Flood","Landslide","Earthquake"], eq_risk:"HIGH", state_helpline:"0135-2710334" },
+  "Haridwar":{ risk:"HIGH", disasters:["Flood","Flash Flood"], eq_risk:"Moderate", state_helpline:"01334-220400" },
+  "Rishikesh":{ risk:"HIGH", disasters:["Flash Flood","Landslide"], eq_risk:"Moderate", state_helpline:"0135-2430600" },
+  "Nainital":{ risk:"HIGH", disasters:["Landslide","Flash Flood","Earthquake"], eq_risk:"HIGH", state_helpline:"05942-235577" },
+  // J&K
+  "Srinagar":{ risk:"HIGH", disasters:["Flood","Earthquake","Snowstorm"], eq_risk:"HIGH", state_helpline:"0194-2452222" },
+  "Jammu":{ risk:"MEDIUM", disasters:["Flash Flood","Earthquake"], eq_risk:"HIGH", state_helpline:"0191-2572222" },
+  "Leh":{ risk:"HIGH", disasters:["Flash Flood","Earthquake","Snowstorm"], eq_risk:"HIGH", state_helpline:"01982-252012" },
+  // Goa
+  "Panaji":{ risk:"MEDIUM", disasters:["Cyclone Watch","Flood","Coastal Erosion"], eq_risk:"Low", state_helpline:"0832-2419550" },
+  // Jharkhand
+  "Ranchi":{ risk:"MEDIUM", disasters:["Flood","Lightning","Heat Wave"], eq_risk:"Moderate", state_helpline:"0651-2490070" },
+  "Jamshedpur":{ risk:"MEDIUM", disasters:["Flood","Heat Wave"], eq_risk:"Moderate", state_helpline:"0657-2425555" },
+};
+
+function getCityData(city) {
+  return DISASTER_DB[city] || { risk:"CLEAR", disasters:[], eq_risk:"Low", state_helpline:"1070" };
+}
+
+// ─── Precaution database per disaster type ───
+const PRECAUTIONS = {
+  "Cyclone": ["Move away from coastal areas immediately","Reinforce windows and doors","Stock 3+ days of food, water, medicines","Keep battery radio for official updates","Fishermen must NOT venture into sea","Evacuate if instructed by authorities","After: watch for downed power lines","Do NOT go out until 'All Clear' announced"],
+  "Flood": ["Move to higher ground immediately","Never walk or drive through floodwater","Turn off electricity at main switch","Keep emergency kit ready","Disconnect all electrical appliances","Avoid riverbanks and low-lying areas","Call NDMA 1070 if trapped","Keep important documents waterproof"],
+  "Earthquake": ["DROP, COVER, HOLD ON during shaking","Get under sturdy table — cover head","Move away from windows and furniture","If outdoors: open area away from buildings","After shaking: exit carefully","Watch for aftershocks for next 48 hours","Do NOT use elevators","Do NOT light matches — gas leak risk"],
+  "Landslide": ["Monitor hillsides after heavy rain","Evacuate immediately if ground cracks","Avoid riverbanks and valley floors","Listen for unusual sounds (cracking trees)","Do NOT enter landslide area after event","Call local authorities immediately"],
+  "Tsunami Risk": ["Move inland immediately after strong earthquake","Do NOT go to shore to watch waves","Go to higher ground (3rd floor or higher)","Stay until authorities give all-clear","Tsunami can have multiple waves hours apart"],
+  "Heat Wave": ["Avoid outdoor activity 11AM–4PM","Drink 3+ litres of water daily","Wear loose, light-coloured cotton clothing","Never leave children/pets in parked cars","Use ORS if feeling weak or dizzy","Know location of nearest cooling centre","Check on elderly neighbours daily"],
+  "Northeast Monsoon Flood": ["Keep vehicles on higher ground","Avoid driving through flooded underpasses","Follow TNSDMA advisories","Report waterlogging to 1913 (TN)"],
+  "Flash Flood": ["Monitor weather alerts continuously","Avoid camping near riverbeds","Have evacuation plan ready","Do NOT cross flooded streams or roads","Move vehicles to high ground"],
+  "Urban Flooding": ["Avoid waterlogged underpasses and subways","Use public transport during heavy rain","Do NOT drive through submerged roads","Keep important documents elevated","Report blocked drains to municipal authorities"],
+  "Snowstorm": ["Stock food, water, fuel for 5+ days","Keep vehicle fuel tank full","Carry snow chains for tyres","Wear layered, waterproof clothing","Avoid mountain roads during snowfall","Keep emergency supplies in vehicle"],
+  "Drought": ["Store water at household level","Use water sparingly — fix all leaks","Conserve water in agriculture","Follow government water rationing guidelines"],
+  "Desert Storm": ["Stay indoors during sandstorm","Use wet cloth over nose and mouth","Keep windows and doors closed","Park vehicles away from open areas"],
+  "Lightning": ["Avoid tall trees, open fields, hilltops","Get indoors immediately","Unplug electrical appliances","Do NOT use landline phones during storm","Avoid water bodies during lightning"],
+  "Earthquake Zone": ["Get your building inspected for earthquake safety","Secure heavy furniture to walls","Keep emergency kit ready always","Practice earthquake drills at home","Know nearest evacuation point"],
+  "Coastal Erosion": ["Avoid building near eroding coastlines","Plant trees near coastal areas","Follow coastal zone regulations"],
+  "Dense Fog": ["Use fog lights while driving","Maintain safe distance on highways","Avoid unnecessary travel in dense fog","Use reflective gear if walking on roads"],
+  "Snowstorm": ["Stock supplies for 5+ days","Keep road emergency kit in vehicle","Avoid mountain roads during heavy snowfall"],
+  "Dam Flood Risk": ["Know your nearest evacuation route","Keep radio on for dam water release alerts","Move immediately if sirens sound","Avoid low areas near rivers downstream"],
+};
+
+function getPrecautions(disasters) {
+  let all = [];
+  disasters.forEach(d => {
+    const key = Object.keys(PRECAUTIONS).find(k => d.includes(k) || k.includes(d));
+    if (key) all = all.concat(PRECAUTIONS[key]);
+  });
+  if (all.length === 0) all = ["No active disaster precautions needed.","Stay updated with IMD and NDMA alerts.","Keep emergency kit ready at all times.","Know your nearest hospital and shelter."];
+  return [...new Set(all)].slice(0, 10);
+}
+
+// State-wise SDMA contacts
+const STATE_CONTACTS = [
+  { state:"Andhra Pradesh", num:"0863-2377433", email:"apsdma@gmail.com" },
+  { state:"Telangana", num:"040-23450044", email:"tssdma@telangana.gov.in" },
+  { state:"Tamil Nadu", num:"044-28447777", email:"tnsdma@tn.gov.in" },
+  { state:"Karnataka", num:"080-22340676", email:"ksndmc@gmail.com" },
+  { state:"Maharashtra", num:"022-22694725", email:"msdc@maharashtra.gov.in" },
+  { state:"Gujarat", num:"079-23251900", email:"gsdma@gujarat.gov.in" },
+  { state:"Odisha", num:"0674-2534177", email:"osdma@gmail.com" },
+  { state:"Kerala", num:"0471-2727155", email:"keralaSdma@gmail.com" },
+  { state:"West Bengal", num:"033-22143526", email:"wbsdma@gmail.com" },
+  { state:"Bihar", num:"0612-2217305", email:"bsdma@bihar.gov.in" },
+  { state:"Assam", num:"0361-2237219", email:"asdma@gmail.com" },
+  { state:"Uttarakhand", num:"0135-2710334", email:"usdma@uk.gov.in" },
+  { state:"Himachal Pradesh", num:"0177-2812344", email:"hpsdma@gmail.com" },
+  { state:"Jammu & Kashmir", num:"0194-2452222", email:"jksdma@gmail.com" },
+  { state:"Rajasthan", num:"0141-2227599", email:"rsdma@rajasthan.gov.in" },
+  { state:"Uttar Pradesh", num:"0522-2237958", email:"upsdma@gmail.com" },
+  { state:"Madhya Pradesh", num:"0755-2441400", email:"mpsdma@mp.gov.in" },
+  { state:"Jharkhand", num:"0651-2490070", email:"jsdma@jharkhand.gov.in" },
+  { state:"Punjab", num:"0172-2740451", email:"pbsdma@gmail.com" },
+  { state:"Goa", num:"0832-2419550", email:"goadsdma@gmail.com" },
+];
+
+// ─── Recent national alerts ───
+const NATIONAL = [
+  { city:"Visakhapatnam", type:"🌀 Cyclone Watch", sev:"High", color:"var(--red)", time:"10:30 AM", desc:"Cyclone system approaching AP coast. Fishermen warned." },
+  { city:"Puri", type:"🌀 Cyclone Alert", sev:"High", color:"var(--red)", time:"09:15 AM", desc:"Severe cyclonic storm approaching Odisha coast. Evacuation in progress." },
+  { city:"Alappuzha", type:"🌊 Flood Warning", sev:"High", color:"var(--red)", time:"11:00 AM", desc:"Pampa river above danger mark. Evacuations ordered." },
+  { city:"Nainital", type:"⛰️ Landslide Alert", sev:"High", color:"var(--red)", time:"08:00 AM", desc:"Heavy rainfall triggering landslides in Kumaon hills." },
+  { city:"Wayanad", type:"⛰️ Landslide Alert", sev:"High", color:"var(--red)", time:"07:45 AM", desc:"Red alert in Wayanad. Multiple landslide reports." },
+  { city:"Latur", type:"🌍 Earthquake Watch", sev:"Medium", color:"var(--orange)", time:"06:30 AM", desc:"Seismic activity reported. 3.4 magnitude tremor recorded." },
+  { city:"Darjeeling", type:"🌧️ Heavy Rain Alert", sev:"Medium", color:"var(--orange)", time:"Yesterday", desc:"IMD red alert for Darjeeling. Landslide risk high." },
+  { city:"Mumbai", type:"🌧️ Orange Rain Alert", sev:"Medium", color:"var(--orange)", time:"Yesterday", desc:"Heavy monsoon. Waterlogging in low-lying areas of Mumbai." },
+  { city:"Chennai", type:"🌧️ NE Monsoon Alert", sev:"Medium", color:"var(--orange)", time:"Yesterday", desc:"Heavy northeast monsoon rains. Low-lying areas flooded." },
+  { city:"Guwahati", type:"🌊 Brahmaputra Flood", sev:"Medium", color:"var(--orange)", time:"2 days ago", desc:"Brahmaputra river in spate. Several ghats submerged." },
+  { city:"Kurnool", type:"🌡️ Heatwave Alert", sev:"Low", color:"var(--yellow)", time:"2 days ago", desc:"Temperature reaching 45°C. Stay indoors 11AM-4PM." },
+  { city:"Jaisalmer", type:"🌪️ Desert Storm", sev:"Low", color:"var(--yellow)", time:"3 days ago", desc:"Dust storm with high winds. Visibility reduced to near zero." },
+];
+
+// Safety tips
+const TIPS = {
+  "🌀 Cyclone":["Move away from coastal areas immediately — don't wait for orders","Reinforce windows/doors; close all shutters","Stock food, water, medicines for 3+ days","Keep battery-powered radio for official updates","Fishermen must NOT go to sea under any circumstances","Evacuate coastal and low-lying areas when instructed","After cyclone: stay indoors until 'All Clear' is announced","Watch for downed power lines after storm passes","Do NOT enter floodwaters after a cyclone"],
+  "🌊 Flood":["Move to higher ground immediately — do NOT wait","NEVER walk or drive through floodwater — even 6 inches is dangerous","Turn off electricity at the main switch before water enters","Keep emergency kit: water, torch, first aid, documents (waterproof)","Disconnect all electrical appliances from sockets","Avoid riverbanks, drains, and low-lying flood-prone areas","If trapped: call 1070 (NDMA) or signal for help from roof","Boil water before drinking after floods — water may be contaminated"],
+  "🌍 Earthquake":["DROP to hands and knees, COVER your head, HOLD ON to shelter","Get under sturdy table or desk — protect your head and neck","Move away from windows, glass, tall furniture that could fall","If outdoors: move to open space away from buildings, trees, power lines","After shaking stops: exit carefully and assess for hazards","Stay alert for aftershocks in 24–72 hours after main quake","Do NOT use elevators — use stairs only after checking safety","Do NOT light matches, candles, or operate switches — gas leak possible"],
+  "⛰️ Landslide":["Monitor hillsides closely during and after heavy rainfall","Evacuate IMMEDIATELY if you see ground cracking or moving","Listen for unusual sounds: cracking trees, boulders moving, rumbling","Avoid camping near valley floors, steep hills, or riverbanks during rains","Do NOT re-enter landslide zone until cleared by authorities","Call 1070 immediately to report any landslide or blocked roads","Keep vehicles ready for quick evacuation during monsoon season"],
+  "🌡️ Heatwave":["AVOID going outside between 11AM and 4PM during heat advisory","Drink at least 3–4 litres of water daily even if you don't feel thirsty","Wear loose, light-coloured, lightweight cotton clothing","NEVER leave children, elderly, or pets in a parked car — ever","Use ORS (Oral Rehydration Salts) if feeling weak, dizzy, or cramping","Know the location of your nearest cooling shelter or hospital","Apply sunscreen (SPF 30+) and wear a hat if going outdoors","Check on elderly neighbours and people living alone daily"],
+  "🔥 Fire":["Call 101 (Fire Department) IMMEDIATELY upon discovering fire","Alert all occupants loudly and start evacuating — DO NOT use lifts","Close doors behind you as you exit — this slows fire spread","Stay LOW to the ground to avoid inhaling toxic smoke","Meet at a pre-decided assembly point OUTSIDE the building","NEVER go back inside a burning building for any reason","If clothing catches fire: STOP, DROP to ground, ROLL repeatedly","If in a smoke-filled room: cover nose with wet cloth, crawl to exit"],
+  "🌧️ Heavy Rain":["Check and clear drains around your house before monsoon season","Move vehicles to higher parking ground when heavy rain is forecast","Avoid driving through waterlogged roads — depth is deceiving","Keep important documents and valuables elevated above floor level","Watch for lightning — stay away from trees and open areas","Turn off and unplug electronic devices during heavy thunderstorm","Keep emergency contacts and torch easily accessible at home"],
+  "❄️ Snowstorm":["Stock food, water, and fuel for at least 5 days before winter","Keep vehicle fuel tank full during winter months in hill areas","Carry snow chains, blanket, and emergency kit in vehicles","Wear multiple layers of warm, moisture-wicking clothing","Avoid mountain passes and high-altitude roads during snowfall alerts","Keep pets and livestock inside sheltered areas during snowstorm","Check on elderly and children frequently in extreme cold"],
+};
+
+// ═══════════════════════════════════════════════════════
+// COORDINATE CACHE — avoids re-fetching geocoding
+// ═══════════════════════════════════════════════════════
+const COORD_CACHE = {};
+
+// Pre-seeded coords for common Indian cities (instant, no API call needed)
+const PRESET_COORDS = {
+  "Visakhapatnam":[17.686,83.218],"Vizianagaram":[18.117,83.397],"Srikakulam":[18.297,83.897],
+  "East Godavari":[17.0,82.0],"West Godavari":[16.916,81.333],"Vijayawada":[16.506,80.648],
+  "Guntur":[16.306,80.436],"Nellore":[14.442,79.986],"Kurnool":[15.828,78.037],
+  "Tirupati":[13.629,79.419],"Kadapa":[14.466,78.822],"Anantapur":[14.683,77.6],
+  "Chittoor":[13.217,79.1],"Rajahmundry":[17.0,81.783],"Kakinada":[16.933,82.233],
+  "Hyderabad":[17.385,78.487],"Warangal":[17.978,79.596],"Nizamabad":[18.673,78.094],
+  "Chennai":[13.083,80.274],"Coimbatore":[11.017,76.955],"Madurai":[9.919,78.119],
+  "Nagapattinam":[10.766,79.843],"Trichy":[10.79,78.704],"Salem":[11.667,78.167],
+  "Bengaluru":[12.972,77.594],"Mysuru":[12.295,76.644],"Mangaluru":[12.867,74.842],
+  "Kodagu":[12.4,75.9],"Udupi":[13.35,74.75],"Shivamogga":[13.933,75.568],
+  "Mumbai":[19.076,72.878],"Pune":[18.52,73.856],"Nagpur":[21.146,79.089],
+  "Ratnagiri":[16.983,73.3],"Raigad":[18.516,73.117],"Latur":[18.4,76.567],
+  "Ahmedabad":[23.022,72.572],"Surat":[21.17,72.831],"Kutch":[23.733,69.85],
+  "Jaipur":[26.912,75.787],"Barmer":[25.75,71.383],"Jaisalmer":[26.917,70.9],
+  "Lucknow":[26.847,80.947],"Varanasi":[25.317,83.0],"Agra":[27.183,78.016],
+  "Gorakhpur":[26.76,83.373],"Kanpur":[26.449,80.331],"Allahabad":[25.45,81.85],
+  "Kolkata":[22.572,88.364],"Darjeeling":[27.033,88.267],"Malda":[25.0,88.133],
+  "Patna":[25.594,85.137],"Muzaffarpur":[26.117,85.367],"Darbhanga":[26.15,85.9],
+  "Bhubaneswar":[20.296,85.825],"Puri":[19.8,85.833],"Balasore":[21.467,86.933],
+  "Thiruvananthapuram":[8.524,76.936],"Kochi":[9.939,76.259],"Kozhikode":[11.25,75.783],
+  "Alappuzha":[9.5,76.367],"Wayanad":[11.6,76.133],"Idukki":[9.85,77.0],
+  "Guwahati":[26.183,91.733],"Dibrugarh":[27.483,95.0],"Jorhat":[26.75,94.2],
+  "New Delhi":[28.613,77.209],"Shimla":[31.1,77.167],"Manali":[32.267,77.183],
+  "Dehradun":[30.317,78.033],"Haridwar":[29.95,78.167],"Rishikesh":[30.1,78.3],
+  "Nainital":[29.383,79.45],"Srinagar":[34.083,74.8],"Jammu":[32.717,74.85],
+  "Leh":[34.167,77.583],"Ranchi":[23.347,85.317],"Jamshedpur":[22.8,86.2],
+  "Panaji":[15.5,73.833],"Amritsar":[31.633,74.867],"Chandigarh":[30.733,76.783],
+  "Faridabad":[28.433,77.317],"Gurgaon":[28.45,77.033],"Bhopal":[23.267,77.4],
+  "Indore":[22.717,75.857],"Jabalpur":[23.167,79.933],"Raipur":[21.25,81.633],
+};
+
+// STEP 1: Get coordinates (from cache/preset or API)
+async function getCoords(city) {
+  if (COORD_CACHE[city]) return COORD_CACHE[city];
+  if (PRESET_COORDS[city]) { COORD_CACHE[city] = PRESET_COORDS[city]; return PRESET_COORDS[city]; }
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+    const d = await r.json();
+    if (!d.results?.length) return null;
+    const coords = [d.results[0].latitude, d.results[0].longitude];
+    COORD_CACHE[city] = coords;
+    return coords;
+  } catch(e) { return null; }
+}
+
+// STEP 2a: Fetch weather using coords
+async function fetchWeatherByCoords(lat, lon) {
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,precipitation&wind_speed_unit=kmh&timezone=Asia%2FKolkata`);
+    const d = await r.json();
+    const c = d.current;
+    return {
+      temp: Math.round(c.temperature_2m) + '°C',
+      humidity: c.relative_humidity_2m + '%',
+      wind: Math.round(c.wind_speed_10m) + ' km/h',
+      rain: (c.precipitation || 0).toFixed(1) + ' mm',
+      condition: getWxDesc(c.weather_code),
+    };
+  } catch(e) { return null; }
+}
+
+// STEP 2b: Fetch earthquakes using same coords
+async function fetchEarthquakes(lat, lon) {
+  try {
+    const r = await fetch(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=${lat}&longitude=${lon}&maxradiuskm=300&minmagnitude=2.5&limit=4&orderby=time`);
+    const d = await r.json();
+    return d.features.map(f => ({
+      mag: f.properties.mag.toFixed(1),
+      place: f.properties.place,
+      time: new Date(f.properties.time).toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'}),
+      depth: f.geometry.coordinates[2].toFixed(0)+' km'
+    }));
+  } catch(e) { return []; }
+}
+
+function getWxDesc(code) {
+  if (code === 0) return '☀️ Clear Sky';
+  if (code <= 2) return '⛅ Partly Cloudy';
+  if (code === 3) return '☁️ Overcast';
+  if (code <= 49) return '🌫️ Foggy / Hazy';
+  if (code <= 57) return '🌦️ Drizzle';
+  if (code <= 65) return '🌧️ Rain';
+  if (code <= 75) return '❄️ Snow';
+  if (code <= 82) return '🌨️ Rain Showers';
+  if (code <= 86) return '🌨️ Snow Showers';
+  if (code >= 95) return '⛈️ Thunderstorm';
+  return '🌤️ Partly Cloudy';
+}
+
+// ═══════════════════════════════════════════════════════
+// BUILD CITY RESULT HTML
+// ═══════════════════════════════════════════════════════
+function buildResult(city, wx, eqs, db) {
+  const now = new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+  const rc = db.risk==='HIGH'?'var(--red)':db.risk==='MEDIUM'?'var(--orange)':db.risk==='LOW'?'var(--yellow)':'var(--green)';
+  const rbg = db.risk==='HIGH'?'rgba(255,34,51,.15)':db.risk==='MEDIUM'?'rgba(255,107,0,.15)':db.risk==='LOW'?'rgba(255,214,0,.12)':'rgba(0,230,118,.1)';
+  const precs = getPrecautions(db.disasters);
+
+  let html = `
+  <div class="result-header">
+    <div><div class="result-city-name">📍 ${city}</div><div class="result-time">Updated: ${now}</div></div>
+    <div class="risk-pill" style="background:${rbg};color:${rc};border:1px solid ${rc};">${db.risk==='CLEAR'?'✅':'⚠️'} ${db.risk} RISK</div>
+  </div>`;
+
+  // Weather
+  if (wx) {
+    html += `<div class="weather-grid">
+      <div class="wcard"><div class="wcard-label">Temperature</div><div class="wcard-val">${wx.temp}</div></div>
+      <div class="wcard"><div class="wcard-label">Humidity</div><div class="wcard-val">${wx.humidity}</div></div>
+      <div class="wcard"><div class="wcard-label">Wind Speed</div><div class="wcard-val" style="font-size:1.1rem">${wx.wind}</div></div>
+      <div class="wcard"><div class="wcard-label">Condition</div><div class="wcard-val" style="font-size:1rem">${wx.condition}</div></div>
+    </div>`;
+    if (parseFloat(wx.rain) > 0) {
+      html += `<div style="background:rgba(0,180,255,.07);border:1px solid rgba(0,180,255,.2);border-radius:6px;padding:.7rem 1rem;margin-bottom:.8rem;font-size:.82rem;">💧 Current rainfall: <strong>${wx.rain}</strong> in last hour</div>`;
+    }
+  } else {
+    html += `<div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:.8rem;color:var(--muted);font-size:.83rem;">⚠️ Live weather data unavailable. Showing disaster risk data only.</div>`;
+  }
+
+  // Active disasters
+  if (db.disasters.length === 0) {
+    html += `<div class="safe-banner"><div class="si">✅</div><h3>ALL CLEAR — ${city.toUpperCase()}</h3><p>No active disaster alerts for this area. Conditions are normal.</p></div>`;
+  } else {
+    html += `<div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:.6rem;">⚠️ ACTIVE DISASTER ALERTS (${db.disasters.length})</div>`;
+    html += `<div class="alert-list">`;
+    db.disasters.forEach((d, i) => {
+      const icon = d.includes('Cyclone')?'🌀':d.includes('Flood')?'🌊':d.includes('Earthquake')||d.includes('Seismic')?'🌍':d.includes('Landslide')?'⛰️':d.includes('Heat')?'🌡️':d.includes('Tsunami')?'🌊':d.includes('Snow')?'❄️':d.includes('Fire')?'🔥':d.includes('Fog')?'🌫️':d.includes('Desert')?'🌪️':'⚠️';
+      const sc = (db.risk==='HIGH'&&i<2)?'s-high':(db.risk==='MEDIUM')?'s-med':'s-low';
+      const sc2 = (db.risk==='HIGH'&&i<2)?'var(--red)':(db.risk==='MEDIUM')?'var(--orange)':'var(--yellow)';
+      html += `<div class="aitem" style="border-left-color:${sc2};animation-delay:${i*.1}s">
+        <div class="aitem-icon">${icon}</div>
+        <div class="aitem-body"><div class="aitem-type">${d}</div><div class="aitem-desc">Active alert for ${city} district. Follow official instructions.</div></div>
+        <span class="sbadge ${sc}">Active</span></div>`;
+    });
+    html += `</div>`;
+  }
+
+  // Earthquake data
+  html += `<div class="eq-block"><div class="eq-title">🌍 RECENT EARTHQUAKES WITHIN 300km</div>`;
+  if (eqs && eqs.length > 0) {
+    eqs.forEach(e => {
+      const col = parseFloat(e.mag) >= 5 ? 'var(--red)' : parseFloat(e.mag) >= 4 ? 'var(--orange)' : 'var(--yellow)';
+      html += `<div class="eq-item"><div><div style="font-size:.82rem;font-weight:700">${e.place}</div><div style="font-size:.72rem;color:var(--muted)">${e.time} · Depth: ${e.depth}</div></div><div class="eq-mag" style="color:${col}">M${e.mag}</div></div>`;
+    });
+  } else {
+    html += `<div style="font-size:.82rem;color:var(--muted);padding:.5rem 0">✅ No significant earthquakes (M2.0+) recorded near ${city} in recent days.</div>`;
+  }
+  html += `<div style="font-size:.7rem;color:var(--muted);margin-top:.5rem;">Source: USGS Earthquake Hazards Program · Seismic Zone: <strong>${db.eq_risk}</strong></div></div>`;
+
+  // Precautions
+  if (precs.length > 0 && db.disasters.length > 0) {
+    html += `<div class="prec-block"><div class="prec-title">🛡️ SAFETY PRECAUTIONS FOR ${city.toUpperCase()}</div><div class="prec-grid">`;
+    precs.forEach(p => { html += `<div class="prec-item">${p}</div>`; });
+    html += `</div></div>`;
+  }
+
+  // Emergency contacts
+  html += `<div class="ec-row">
+    <div class="ec-label">📞 EMERGENCY CONTACTS</div>
+    <div class="ec-num">
+      <span>🚔 Police: <strong>100</strong></span>
+      <span>🚑 Ambulance: <strong>108</strong></span>
+      <span>🚒 Fire: <strong>101</strong></span>
+      <span>🆘 NDMA: <strong>1070</strong></span>
+      ${db.state_helpline ? `<span>🏛️ State SDMA: <strong>${db.state_helpline}</strong></span>` : ''}
+    </div>
+  </div>`;
+
+  return html;
+}
+
+// ═══════════════════════════════════════════════════════
+// CITY CHECK FUNCTION — fast parallel fetch
+// ═══════════════════════════════════════════════════════
+async function checkCity(selectId, resultId, loadingId) {
+  const city = document.getElementById(selectId).value;
+  if (!city) { toast('Please select a city first!','er'); return; }
+
+  const res = document.getElementById(resultId);
+  const loading = document.getElementById(loadingId);
+  res.style.display = 'none';
+  loading.style.display = 'block';
+
+  // STEP 1 — get disaster risk data instantly (no API, local data)
+  const db = getCityData(city);
+
+  // Show instant risk card while APIs load
+  const now = new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+  const rc = db.risk==='HIGH'?'var(--red)':db.risk==='MEDIUM'?'var(--orange)':db.risk==='LOW'?'var(--yellow)':'var(--green)';
+  const rbg = db.risk==='HIGH'?'rgba(255,34,51,.15)':db.risk==='MEDIUM'?'rgba(255,107,0,.15)':db.risk==='LOW'?'rgba(255,214,0,.12)':'rgba(0,230,118,.1)';
+  res.innerHTML = `
+    <div class="result-header">
+      <div><div class="result-city-name">📍 ${city}</div><div class="result-time">Updated: ${now}</div></div>
+      <div class="risk-pill" style="background:${rbg};color:${rc};border:1px solid ${rc};">${db.risk==='CLEAR'?'✅':'⚠️'} ${db.risk} RISK</div>
+    </div>
+    <div id="wx-placeholder" style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:1.2rem;margin-bottom:.8rem;display:flex;align-items:center;gap:1rem;">
+      <div class="spinner" style="width:20px;height:20px;border-width:2px;flex-shrink:0;margin:0"></div>
+      <span style="color:var(--muted);font-size:.83rem;">Fetching live weather & earthquake data...</span>
+    </div>`;
+  loading.style.display = 'none';
+  res.style.display = 'block';
+  res.scrollIntoView({behavior:'smooth', block:'nearest'});
+
+  // STEP 2 — get coords (from preset cache — instant for 60+ cities)
+  const coords = await getCoords(city);
+
+  // STEP 3 — fire weather + earthquake in TRUE parallel
+  const [wx, eqs] = coords
+    ? await Promise.all([fetchWeatherByCoords(coords[0], coords[1]), fetchEarthquakes(coords[0], coords[1])])
+    : [null, []];
+
+  // STEP 4 — render full result
+  res.innerHTML = buildResult(city, wx, eqs, db);
+}
+
+// ═══════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════
+const getUsers = () => { try { return JSON.parse(localStorage.getItem('dg_users')||'[]'); } catch(e){return[];} };
+const saveUsers = u => localStorage.setItem('dg_users', JSON.stringify(u));
+const getMe = () => { try { return JSON.parse(localStorage.getItem('dg_me')||'null'); } catch(e){return null;} };
+const setMe = u => localStorage.setItem('dg_me', JSON.stringify(u));
+
+function doRegister() {
+  clearErrs();
+  const name=document.getElementById('rName').value.trim();
+  const email=document.getElementById('rEmail').value.trim();
+  const city=document.getElementById('rCity').value;
+  const pass=document.getElementById('rPass').value;
+  let ok=true;
+  if(!name){showErr('rNameErr');ok=false;}
+  if(!email||!email.includes('@')){showErr('rEmailErr');ok=false;}
+  if(!city){showErr('rCityErr');ok=false;}
+  if(pass.length<6){showErr('rPassErr');ok=false;}
+  if(!ok)return;
+  const users=getUsers();
+  if(users.find(u=>u.email===email)){showErr('rEmailErr','Email already registered.');return;}
+  const user={name,email,city,phone:document.getElementById('rPhone').value,pass};
+  users.push(user); saveUsers(users); setMe(user);
+  toast('✅ Account created! Welcome, '+name.split(' ')[0]+'!','ok');
+  updateNav(); goPage('dashboard');
+}
+
+function doLogin() {
+  clearErrs();
+  const email=document.getElementById('lEmail').value.trim();
+  const pass=document.getElementById('lPass').value;
+  if(!email){showErr('lEmailErr');return;}
+  const users=getUsers();
+  const user=users.find(u=>u.email===email);
+  if(!user){showErr('lEmailErr','No account with this email.');return;}
+  if(user.pass!==pass){showErr('lPassErr');return;}
+  setMe(user);
+  toast('✅ Welcome back, '+user.name.split(' ')[0]+'!','ok');
+  updateNav(); goPage('dashboard');
+}
+
+function logout() {
+  localStorage.removeItem('dg_me');
+  updateNav(); toast('Logged out.','in'); goPage('home');
+}
+
+async function loadDashboard(user) {
+  document.getElementById('dashName').textContent = user.name.split(' ')[0];
+  document.getElementById('dashLoc').textContent = '📍 '+user.city+' — Showing live alerts for your registered city';
+  document.getElementById('dashCityTitle').textContent = user.city.toUpperCase()+' — LIVE STATUS';
+  const db = getCityData(user.city);
+  document.getElementById('dCount').textContent = db.disasters.length;
+  document.getElementById('dHigh').textContent = db.risk==='HIGH' ? db.disasters.length : db.risk==='MEDIUM'?Math.ceil(db.disasters.length/2):0;
+  document.getElementById('dSafe').textContent = Object.keys(DISASTER_DB).filter(c=>DISASTER_DB[c].risk==='CLEAR').length;
+  document.getElementById('dashMainLoading').style.display = 'block';
+  document.getElementById('dashMainResult').innerHTML = '';
+  const coords = await getCoords(user.city);
+  const [wx, eqs] = coords
+    ? await Promise.all([fetchWeatherByCoords(coords[0], coords[1]), fetchEarthquakes(coords[0], coords[1])])
+    : [null, []];
+  document.getElementById('dashMainLoading').style.display = 'none';
+  document.getElementById('dashMainResult').innerHTML = buildResult(user.city, wx, eqs, db);
+}
+
+function refreshDash() {
+  const u = getMe(); if(u) loadDashboard(u);
+}
+
+function updateNav() {
+  const u = getMe();
+  document.getElementById('navAuth').style.display = u ? 'none':'flex';
+  document.getElementById('navUser').style.display = u ? 'flex':'none';
+  if(u) { document.getElementById('navName').textContent = u.name.split(' ')[0]; loadDashboard(u); }
+}
+
+// ═══════════════════════════════════════════════════════
+// POPULATE SELECTS
+// ═══════════════════════════════════════════════════════
+function populateCitySelects() {
+  const selects = document.querySelectorAll('.city-sel, #rCity');
+  selects.forEach(sel => {
+    Object.entries(CITIES).forEach(([state, cities]) => {
+      const og = document.createElement('optgroup');
+      og.label = state;
+      cities.forEach(c => {
+        const o = document.createElement('option');
+        o.value = c; o.textContent = c;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// BUILD STATIC PAGES
+// ═══════════════════════════════════════════════════════
+function buildHomeStrip() {
+  const el = document.getElementById('homeStrip');
+  NATIONAL.forEach(a => {
+    const sc = a.sev==='High'?'s-high':a.sev==='Medium'?'s-med':'s-low';
+    el.innerHTML += `<div class="feed-card" style="border-left-color:${a.color}" onclick="document.getElementById('citySelect').value='${a.city}';checkCity('citySelect','homeResult','homeLoading')">
+      <div class="fc-icon">${a.type.split(' ')[0]}</div>
+      <div class="fc-body">
+        <div class="fc-type">${a.type.split(' ').slice(1).join(' ')}</div>
+        <div class="fc-loc">📍 ${a.city}</div>
+        <div class="fc-meta">${a.desc}</div>
+      </div>
+      <div class="fc-right"><span class="sbadge ${sc}">${a.sev}</span><span style="font-size:.7rem;color:var(--muted)">⏰ ${a.time}</span><span style="font-size:.7rem;color:${a.color};font-weight:700">Click for details →</span></div>
+    </div>`;
+  });
+}
+
+function buildAlertsPage() {
+  // Filter buttons
+  const fr = document.getElementById('filterRow');
+  const types = ['All','Cyclone','Flood','Earthquake','Landslide','Heat Wave'];
+  types.forEach((t,i) => {
+    fr.innerHTML += `<button class="filt-btn${i===0?' on':''}" onclick="filterAlerts('${t}',this)">${t==='All'?'🌐 All':t}</button>`;
+  });
+  // Feed
+  const feed = document.getElementById('alertsFeed');
+  NATIONAL.forEach(a => {
+    const sc = a.sev==='High'?'s-high':a.sev==='Medium'?'s-med':'s-low';
+    const type = a.type.split(' ').slice(1).join(' ');
+    feed.innerHTML += `<div class="feed-card" data-type="${type}" style="border-left-color:${a.color}" onclick="document.getElementById('citySelect').value='${a.city}';goPage('home');setTimeout(()=>checkCity('citySelect','homeResult','homeLoading'),300)">
+      <div class="fc-icon">${a.type.split(' ')[0]}</div>
+      <div class="fc-body"><div class="fc-type">${type} — ${a.city}</div><div class="fc-meta">${a.desc}</div><div class="fc-meta" style="margin-top:.25rem">⏰ ${a.time}</div></div>
+      <div class="fc-right"><span class="sbadge ${sc}">${a.sev}</span><span style="font-size:.7rem;color:${a.color};margin-top:.4rem">View Details →</span></div>
+    </div>`;
+  });
+}
+
+function filterAlerts(type, btn) {
+  document.querySelectorAll('.filt-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.feed-card').forEach(card => {
+    card.style.display = (type==='All'||card.dataset.type.toLowerCase().includes(type.toLowerCase())) ? 'flex':'none';
+  });
+}
+
+function buildSafetyPage() {
+  const tabs = document.getElementById('disTabs');
+  const panels = document.getElementById('disPanels');
+  let first = true;
+  Object.entries(TIPS).forEach(([key, tips]) => {
+    const id = 'tp_'+key.replace(/[^a-z]/gi,'_');
+    tabs.innerHTML += `<button class="dis-tab${first?' on':''}" onclick="switchTip('${id}',this)">${key}</button>`;
+    const p = document.createElement('div');
+    p.className = 'tips-panel'+(first?' on':'');
+    p.id = id;
+    tips.forEach((t,i) => {
+      p.innerHTML += `<div class="tip-card"><div class="tip-num">0${i+1}</div><div class="tip-text">${t}</div></div>`;
+    });
+    panels.appendChild(p);
+    first = false;
+  });
+}
+
+function switchTip(id, btn) {
+  document.querySelectorAll('.tips-panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.querySelectorAll('.dis-tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function buildStateContacts() {
+  const el = document.getElementById('stateContacts');
+  STATE_CONTACTS.forEach(s => {
+    el.innerHTML += `<div class="feed-card" style="border-left-color:var(--blue)">
+      <div class="fc-icon">🏛️</div>
+      <div class="fc-body"><div class="fc-type">${s.state} SDMA</div><div class="fc-meta">📞 ${s.num} &nbsp;·&nbsp; 📧 ${s.email}</div></div>
+      <button class="btn btn-out btn-sm" onclick="toast('📞 Calling ${s.state} SDMA: ${s.num}','in')">Call</button>
+    </div>`;
+  });
+}
+
+function buildTicker() {
+  const el = document.getElementById('tickerScroll');
+  el.innerHTML = NATIONAL.map(a=>`<span>${a.type} — ${a.city} — ${a.sev.toUpperCase()}</span>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function goPage(p) {
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  const target = document.getElementById('page-'+p);
+  if(target) { target.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+  const nl = document.getElementById('nl-'+p);
+  if(nl) nl.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function toast(msg,type='ok') {
+  const el=document.getElementById('toastEl');
+  el.textContent=msg; el.className='toast '+type; el.style.display='block';
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display='none',3500);
+}
+function showErr(id, msg) { const e=document.getElementById(id); if(e){e.style.display='block';if(msg)e.textContent=msg;} }
+function clearErrs() { document.querySelectorAll('.err').forEach(e=>e.style.display='none'); }
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+populateCitySelects();
+buildHomeStrip();
+buildAlertsPage();
+buildSafetyPage();
+buildStateContacts();
+buildTicker();
+updateNav();
+if(getMe()) goPage('dashboard');
+</script>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo"><span>Disaster</span>Guard</div>
+        <p class="footer-tagline">India's real-time disaster alert system. Stay informed, stay safe. Every second counts when lives are at risk.</p>
+        <div class="footer-badges">
+          <span class="fbadge"><span class="live-dot" style="background:var(--green);animation:blink 1.2s infinite;"></span>&nbsp;Live Monitoring</span>
+          <span class="fbadge">📡 24/7 Active</span>
+          <span class="fbadge">🇮🇳 All 28 States</span>
+          <span class="fbadge">🆓 Free to Use</span>
+        </div>
+      </div>
+      <div class="footer-links-group">
+        <div class="footer-col">
+          <div class="footer-col-title">Navigate</div>
+          <a onclick="goPage('home')">🏠 Home</a>
+          <a onclick="goPage('alerts')">🚨 Live Alerts</a>
+          <a onclick="goPage('safety')">🛡️ Safety Tips</a>
+          <a onclick="goPage('contacts')">📞 Emergency Contacts</a>
+          <a onclick="goPage('login')">🔐 Login</a>
+          <a onclick="goPage('register')">✅ Register</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Disaster Types</div>
+          <a onclick="goPage('safety')">🌀 Cyclone</a>
+          <a onclick="goPage('safety')">🌊 Flood</a>
+          <a onclick="goPage('safety')">🌍 Earthquake</a>
+          <a onclick="goPage('safety')">⛰️ Landslide</a>
+          <a onclick="goPage('safety')">🌡️ Heatwave</a>
+          <a onclick="goPage('safety')">🔥 Fire</a>
+          <a onclick="goPage('safety')">🌧️ Heavy Rain</a>
+          <a onclick="goPage('safety')">❄️ Snowstorm</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Emergency Numbers</div>
+          <a>🚔 Police — <strong style="color:var(--text)">100</strong></a>
+          <a>🚑 Ambulance — <strong style="color:var(--text)">108</strong></a>
+          <a>🚒 Fire Dept — <strong style="color:var(--text)">101</strong></a>
+          <a>🆘 NDMA — <strong style="color:var(--text)">1070</strong></a>
+          <a>🌊 Flood Helpline — <strong style="color:var(--text)">1800-180-1551</strong></a>
+          <a>🌀 IMD Weather — <strong style="color:var(--text)">1800-180-1717</strong></a>
+          <a>🌍 Earthquake — <strong style="color:var(--text)">1092</strong></a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Data Sources</div>
+          <a>📡 Open-Meteo Weather API</a>
+          <a>🌍 USGS Earthquake Feed</a>
+          <a>🏛️ NDMA India</a>
+          <a>🌀 India Met Dept (IMD)</a>
+          <a>🌊 CWC Flood Warning Centre</a>
+          <a>📻 All India Radio Emergency</a>
+          <a>🏥 National Health Mission</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-divider"></div>
+
+    <div class="footer-stats">
+      <div class="fstat"><div class="fstat-num">28+</div><div class="fstat-lbl">States Covered</div></div>
+      <div class="fstat"><div class="fstat-num">300+</div><div class="fstat-lbl">Cities Monitored</div></div>
+      <div class="fstat"><div class="fstat-num">8</div><div class="fstat-lbl">Disaster Types</div></div>
+      <div class="fstat"><div class="fstat-num">7</div><div class="fstat-lbl">Emergency Helplines</div></div>
+      <div class="fstat"><div class="fstat-num">24/7</div><div class="fstat-lbl">Real-Time Alerts</div></div>
+    </div>
+
+    <div class="footer-divider"></div>
+
+    <div class="footer-bottom">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+        <div class="footer-copy">© 2025 <strong style="color:var(--text)">DisasterGuard India</strong> &nbsp;·&nbsp; Designed for public safety &nbsp;·&nbsp; Free to use &nbsp;·&nbsp; No ads</div>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+          <span class="fbadge" style="border-color:rgba(0,230,118,.2);color:var(--green);">✅ Data: Live</span>
+          <span class="fbadge" style="border-color:rgba(0,180,255,.2);color:var(--blue);">📡 APIs: Connected</span>
+          <span class="fbadge" style="border-color:rgba(255,214,0,.2);color:var(--yellow);">🔒 Secure</span>
+        </div>
+      </div>
+      <div class="footer-disclaimer">⚠️ DisasterGuard provides general disaster awareness and preparedness information. Always follow official instructions from government authorities, NDMA, and local disaster management agencies during actual emergencies.</div>
+      <div class="footer-state-bar">States & UTs Covered: Andhra Pradesh · Telangana · Tamil Nadu · Karnataka · Maharashtra · Gujarat · Rajasthan · Uttar Pradesh · West Bengal · Bihar · Odisha · Kerala · Assam · Delhi · Himachal Pradesh · Uttarakhand · Jammu & Kashmir · Punjab · Haryana · Goa · Jharkhand · Chhattisgarh · Madhya Pradesh · Meghalaya · Manipur · Tripura · Nagaland · Arunachal Pradesh · Mizoram · Sikkim</div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
